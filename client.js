@@ -752,11 +752,20 @@ const pctLeft = (x) => (trackWidth > 0 ? `${(x / trackWidth) * 100}%` : '0%');
 				if (selectError !== null) setSelectError(null);
 			};
 
-			const onRangeKeyUp = (event) => {
-				if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'Home' || event.key === 'End' || event.key === 'PageUp' || event.key === 'PageDown') {
+				const onRangeKeyDown = (event) => {
+					if (locked || count === 0) return;
+					let target = nearestGear(draftRef.current ?? shownPct);
+					switch (event.key) {
+						case 'ArrowRight': case 'ArrowUp': case 'PageUp': target++; break;
+						case 'ArrowLeft': case 'ArrowDown': case 'PageDown': target--; break;
+						case 'Home': target = 0; break;
+						case 'End': target = count - 1; break;
+						default: return;
+					}
+					event.preventDefault();
+					draftRef.current = centers[clamp(target, 0, count - 1)];
 					commitDraft();
-				}
-			};
+				};
 
 			const onMenuKeyDown = (event) => {
 				if (event.key !== 'Escape') return;
@@ -893,7 +902,7 @@ const pctLeft = (x) => (trackWidth > 0 ? `${(x / trackWidth) * 100}%` : '0%');
 						onPointerDown: () => { draggingRef.current = true; setDragging(true); draftRef.current = draftRef.current ?? shownPct; },
 						onPointerUp: (event) => { draggingRef.current = false; setDragging(false); onRangeInput(event); commitDraft(); },
 						onPointerCancel: () => { draggingRef.current = false; setDragging(false); commitDraft(); },
-						onKeyUp: onRangeKeyUp,
+						onKeyDown: onRangeKeyDown,
 						onBlur: commitDraft,
 						}),
 						h('div', {
